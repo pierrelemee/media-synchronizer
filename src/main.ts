@@ -1,10 +1,6 @@
-import { Command } from 'commander';
-import { SyncCommand } from './commands/sync.ts';
+import { container } from './services';
+import {MediaSynchronizerCommand} from "./services/MediaSynchronizerCommand";
 
-const program = new Command();
 
-program
-    .name('media-synchronizer')
-    .addCommand(new SyncCommand());
 
-await program.parseAsync(process.argv);
+await container.get(MediaSynchronizerCommand).run();
