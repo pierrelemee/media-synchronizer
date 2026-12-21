@@ -24,6 +24,8 @@ Sources and destinations come from the command line (`synchronize <source> <dest
 - `pnpm start …` / `pnpm dev`: run with tsx. It doesn't check types, so run `pnpm typecheck` too.
 - `pnpm test`: Node's built-in test runner through tsx (`src/**/*.test.ts`).
 - `pnpm build`: tsdown → `dist/main.mjs`, dependencies kept external. `pnpm start:prod` runs it.
+- Docker: `Dockerfile` builds the bundle and installs production dependencies; `docker/run.sh` is the entrypoint, passing `CMD` to the CLI once, or every `$DELAY` (`60s`, `5m`, `3h`, `1d`).
+- `pnpm-workspace.yaml` `allowBuilds` are all `false`: better-sqlite3 ships prebuilt binaries and ssh2 works without its native addon.
 
 ## Conventions
 
