@@ -40,9 +40,7 @@ container
     .toResolvedValue((database: Database) => new EntryRepository(database), [Database]);
 
 // Sources
-container
-    .bind(ConnectionResolver)
-    .toResolvedValue((configuration: Configuration) => new ConnectionResolver(configuration), [Configuration]);
+container.bind(ConnectionResolver).toResolvedValue(() => new ConnectionResolver());
 container.bind(TYPES.EntryReader).toResolvedValue(() => new SftpEntryReader());
 container.bind(TYPES.EntryReader).toResolvedValue(() => new ScpEntryReader());
 container.bind(TYPES.EntryReader).toResolvedValue(() => new LocalEntryReader());
@@ -73,13 +71,12 @@ container
     .bind(TYPES.Command)
     .toResolvedValue(
         (
-            configuration: Configuration,
             resolver: ConnectionResolver,
             synchronizer: Synchronizer,
             refiner: AbstractFileRefiner,
             noopRefiner: NoopFileRefiner,
-        ) => new SynchronizeCommand(configuration, resolver, synchronizer, refiner, noopRefiner),
-        [Configuration, ConnectionResolver, Synchronizer, AbstractFileRefiner, NoopFileRefiner],
+        ) => new SynchronizeCommand(resolver, synchronizer, refiner, noopRefiner),
+        [ConnectionResolver, Synchronizer, AbstractFileRefiner, NoopFileRefiner],
     );
 container
     .bind(TYPES.Command)

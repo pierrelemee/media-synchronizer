@@ -1,6 +1,5 @@
 import { resolve } from 'node:path';
 import { Command } from 'commander';
-import type { Configuration } from '~/configuration';
 import type { AbstractFileRefiner } from '~/services/refiners/AbstractFileRefiner';
 import type { NoopFileRefiner } from '~/services/refiners/NoopFileRefiner';
 import type { ConnectionResolver } from '~/services/servers/ConnectionResolver';
@@ -19,37 +18,31 @@ type SyncCommandOptions = {
  */
 export class SynchronizeCommand extends Command {
     constructor(
-        private readonly configuration: Configuration,
         private readonly resolver: ConnectionResolver,
         private readonly synchronizer: Synchronizer,
         private readonly refiner: AbstractFileRefiner,
         private readonly noopRefiner: NoopFileRefiner,
     ) {
-        super('sync');
+        super('synchronize');
 
         this.description('Download the new entries of a source into a destination')
-            .argument('<server>', 'alias from MEDIA_SERVER_URLS, or a sftp://, scp:// or file:// URL')
-            .argument('[destination]', 'destination directory (default: $MEDIA_SYNCHRONIZER_DESTINATION)')
-            .option('-k, --key <file>', 'private key file for a URL source')
+            .argument('<source>', 'source URL: sftp://, scp:// or file://')
+            .argument('<destination>', 'destination directory')
+            .option('-k, --key <file>', 'private key file for an SSH source')
             .option('--passphrase <passphrase>', 'passphrase of the private key')
             .option('-n, --dry-run', 'show the downloads without performing them')
             .option('--no-refine', 'keep the source file names and layout')
-            .action((server: string, destination: string | undefined, options: SyncCommandOptions) =>
-                this.execute(server, destination, options),
+            .action((source: string, destination: string, options: SyncCommandOptions) =>
+                this.execute(source, destination, options),
             );
     }
 
-    private async execute(server: string, destination: string | undefined, options: SyncCommandOptions) {
-        const target = destination ?? this.configuration.destination;
-        if (!target) {
-            throw new Error('No destination: pass one or set MEDIA_SYNCHRONIZER_DESTINATION');
-        }
-
-        const source = await this.resolver.resolve(server, options);
+    private async execute(url: string, destination: string, options: SyncCommandOptions) {
+        const source = await this.resolver.resolve(url, options);
         const summary = await this.synchronizer.synchronize(
             source,
             {
-                destination: resolve(target),
+                destination: resolve(destination),
                 refiner: options.refine ? this.refiner : this.noopRefiner,
                 dryRun: options.dryRun ?? false,
             },

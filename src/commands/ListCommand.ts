@@ -24,16 +24,16 @@ export class ListCommand extends Command {
 
         this.alias('ls')
             .description('List the entries of a source')
-            .argument('<server>', 'alias from MEDIA_SERVER_URLS, or a sftp://, scp:// or file:// URL')
-            .option('-k, --key <file>', 'private key file for a URL source')
+            .argument('<source>', 'source URL: sftp://, scp:// or file://')
+            .option('-k, --key <file>', 'private key file for an SSH source')
             .option('--passphrase <passphrase>', 'passphrase of the private key')
             .option('--json', 'print entries as JSON')
             .option('--no-db', 'do not check entries against the database')
-            .action((server: string, options: ListOptions) => this.execute(server, options));
+            .action((url: string, options: ListOptions) => this.execute(url, options));
     }
 
-    private async execute(server: string, options: ListOptions): Promise<void> {
-        const source = await this.resolver.resolve(server, options);
+    private async execute(url: string, options: ListOptions): Promise<void> {
+        const source = await this.resolver.resolve(url, options);
 
         const entries = await (async () => {
             await using session = await this.entriesReader.open(source.connection);

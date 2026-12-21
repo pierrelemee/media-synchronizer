@@ -4,7 +4,7 @@ CLI that periodically checks a remote directory, detects new entries, turns each
 
 ## Pipeline (one `sync` run)
 
-1. **Source**: a known server alias or a URL. `sftp://`, `scp://` and `file://` are supported. One `EntryReader` per scheme lists the top-level entries; `EntriesReader` picks the reader for a connection's protocol.
+1. **Source**: a URL given on the command line. `sftp://`, `scp://` and `file://` are supported; SSH sources authenticate with `--key <file>` (optionally `--passphrase`) or a password in the URL. One `EntryReader` per scheme lists the top-level entries; `EntriesReader` picks the reader for a connection's protocol.
 2. **Detection**: `EntryRepository` (TypeORM) compares the listed entries with the database. An entry is new if it has no row yet, or its row is `failed` or `downloading` (an interrupted run).
 3. **Planning**: `DownloadPlanner` turns a new entry into `Download`s (one per file; a directory entry is listed recursively).
 4. **Refining**: an `AbstractFileRefiner` renames download targets from the entry name, which tells whether it's a film (`Films/Title (Year)/…`) or a TV season or episode (`Series/Show/Season 01/Show - S01E02.ext`). The entry's other files move into the same folder; unrecognized entries keep the source layout (`MediaFileRefiner`, or `NoopFileRefiner` with `--no-refine`).
@@ -13,10 +13,9 @@ CLI that periodically checks a remote directory, detects new entries, turns each
 
 ## Configuration (env)
 
-- `MEDIA_SERVER_URLS`: JSON object of the **only** known servers. Each alias maps to a URL string or `{ url, privateKey?, passphrase?, password? }`, where `privateKey` is the key content.
-  Any other source is a URL on the command line plus `--key <file>` (and optionally `--passphrase`).
+Sources and destinations come from the command line (`synchronize <source> <destination>`, `list <source>`); the environment only holds:
+
 - `DATABASE_URL`: `postgres://`, `mysql://` or `sqlite:`. Without it, SQLite at `~/.media-synchronizer/database.sqlite`.
-- `MEDIA_SYNCHRONIZER_DESTINATION`: default destination for `sync`.
 - `src/main.ts` loads `.env` from the current directory when it exists. `.env.example` documents the format.
 
 ## Tooling
